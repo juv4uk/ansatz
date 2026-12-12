@@ -64,6 +64,16 @@
            ["CljM.max" [3 9 2] 9] ["CljM.max" ["a"] "a"] ["CljM.concat" [[1] '(2)] (seq [1 2])]]]
     (is (m/strict= expected (apply run-args k args)) (str k " " (pr-str args)))))
 
+(deftest set-invocation-arity
+  (testing "Clojure sets implement only the one-argument IFn arity"
+    (is (= 1 (#{1} 1)))
+    (is (thrown? clojure.lang.ArityException (#{1} 1 :nf))))
+  (testing "the model makes no claim for a two-argument set invocation"
+    (is (= :none (run-op "CljM.invoke3" #{1} 1 :nf))))
+  (testing "two-argument map and keyword invocation keep their lookup defaults"
+    (is (= :nf (run-op "CljM.invoke3" {:a 1} :missing :nf)))
+    (is (= 1 (run-op "CljM.invoke3" :a {:a 1} :nf)))))
+
 (deftest map-entries
   (let [e (first {:a 1})]
     (testing "a map entry is its own value: map-entry?, key and val tell it from the vector [k v]"
